@@ -1,0 +1,12 @@
+[project]
+name = "stopping-signals"
+version = "0.0.1"
+description = "Runtime stopping signals for recursive language models (paper code, partial)."
+requires-python = ">=3.10"
+dependencies = ["scipy>=1.10"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

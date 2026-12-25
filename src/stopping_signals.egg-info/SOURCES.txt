@@ -1,0 +1,11 @@
+README.md
+pyproject.toml
+src/stopping_signals/__init__.py
+src/stopping_signals/knee.py
+src/stopping_signals.egg-info/PKG-INFO
+src/stopping_signals.egg-info/SOURCES.txt
+src/stopping_signals.egg-info/dependency_links.txt
+src/stopping_signals.egg-info/requires.txt
+src/stopping_signals.egg-info/top_level.txt
+tests/test_knee.py
+tests/test_mcnemar.py
