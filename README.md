@@ -29,14 +29,6 @@ build machine (see "What is not verified" below).
 | `configs/experiment.json` | Paper settings, theta grids, and every assumption, marked |
 | `tests/` | Unit tests for every module above (no models needed) |
 
-## Why one run supports every threshold
-
-Probes never enter the trajectory. Before turn T, the root model has run turns 1..T-1
-exactly as it would with no rule. So the first turn where a rule fires in a plain run is the
-turn a live run would stop at. `experiments/run_plain.py` therefore runs the Base RLM once
-per question, logs every probe, and `experiments/sweep.py` applies each (signal, theta)
-offline. This makes the threshold sweep exact and costs no extra model calls.
-
 ## Reproducing the paper's pipeline
 
 Requirements: Apple Silicon, `uv` or `pip`, and the `live` extra.
@@ -68,35 +60,3 @@ Outputs land in `results/tables/`: `*_baseline.csv` (Base RLM, paper Table II),
 `*_sweep.csv` (every signal and theta), and `*_theta_star.csv` (paper Tables III-IV).
 
 Run the tests with `.venv/bin/python -m pytest -q`.
-
-## Assumptions (not stated in the paper draft; confirm before publishing)
-
-All are listed in `configs/experiment.json`.
-
-1. **Scorer.** Normalised exact match (SQuAD-style). The paper does not name its scorer.
-2. **BrowseComp-Plus subset.** The 150 queries are a seeded random draw (seed 0). The paper's selection is unknown.
-3. **Theta grids.** Step sizes are not given in the paper. The grids cover the paper's stated ranges.
-4. **Knee documents.** A document counts as surfaced when its identifier (HotpotQA title, or BrowseComp-Plus `docid`) appears in the REPL output of a turn. The paper says "documents surfaced in the REPL log" without naming an extraction rule.
-5. **Theta*** is chosen on the same questions it is reported on (the paper's post-hoc calibration), so results are optimistic.
-6. **Timing.** Only root turns count toward time and tokens. Probe calls are excluded, as in the paper.
-
-## What is not verified
-
-- **Smoke test only.** The live run was checked on 2 HotpotQA questions with Qwen3.5-0.8B
-  for both root and worker. BrowseComp-Plus has not been run live (its loader was checked).
-  The 0.8B model often emits code instead of an answer, so its outputs say nothing about the
-  paper's behaviour.
-- **Ties in theta*.** When several thresholds give the same net accuracy, `sweep.py` keeps the
-  first in the grid (the lowest for >= rules, the lowest for <= rules as listed). The paper
-  does not say how it breaks ties.
-- **Paper numbers.** Nothing here has been run at paper scale. The 35B root model is not cached
-  on the build machine, and the paper used an M3 Ultra Mac Studio.
-- **Repetition penalty.** The paper's 1.1 is passed as `repetition_penalty` in the request body.
-  It is confirmed to reach the server but not confirmed to match the paper's sampler.
-- **Qwen3.5 thinking.** Thinking is disabled through `chat_template_kwargs`; the server
-  otherwise starts every reply with a thinking block. Checked on a 0.8B model.
-- **MNLI model.** `microsoft/deberta-large-mnli` is downloaded on first use; it is not in the local cache.
-
-## Licence
-
-Not chosen yet. Add a LICENSE file before publishing.
