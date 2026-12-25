@@ -1,8 +1,7 @@
 """Knee method as a stopping signal (Cormack & Grossman, technology-assisted review).
 
-Adapted from humble-rlm/src/gate_rlm/stopping.py (knee_ratio). The paper's variant tracks
-distinct documents per turn and fires at the first turn T >= 3 where the slope ratio passes
-theta; that wrapper is not yet written. See MISSING.md.
+Adapted from humble-rlm/src/gate_rlm/stopping.py (knee_ratio). The paper's variant applies this
+to cumulative distinct-document counts per turn; the Gate 2 wrapper is in replay.py.
 """
 
 from __future__ import annotations

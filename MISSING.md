@@ -1,20 +1,36 @@
-# What the paper needs that this repo does not yet contain
+# Status against the paper draft
 
-Checked against `humble-rlm`, `humble-rlm-results`, and `recursive-llm` (all local).
-None of them contains the paper's implementation or its raw runs.
+Superseded: the earlier version of this file listed missing components. The repository now
+contains code for all of them. What remains open is data and runs, below.
 
-| Paper component | Status here | Where it differs or where it lives |
+## Implemented (unit-tested unless noted)
+
+| Paper component | Module | Tested by |
 |---|---|---|
-| Base RLM via `rlms` 0.1.3, Qwen3.5-35B-A3B root + Qwen3.5-2B worker on MLX | Missing | `humble-rlm` uses `recursive-llm` with GPT-5 through LiteLLM; the MLX Qwen configs in `humble-rlm-results` are for other conditions. |
-| P(True) Yes/No probe on greedy draft, top-5 logprobs | Missing | `humble-rlm` has only a verbalized-confidence worker reply (`confidence.py`). |
-| FLARE min-token-probability on draft | Missing | Only a config named `flare_rlm.yaml` (in `humble-rlm-results`) that uses a different sufficiency rule. |
-| Semantic Entropy (10 samples, DeBERTa MNLI clustering, UNKNOWN cluster) | Missing | No MNLI or clustering code in any local repo. |
-| Knee on distinct documents per turn, min 3 docs, theta 1.5-12 | Partial | `knee_ratio` extracted to `src/stopping_signals/knee.py`. The per-turn document tracking and Gate 2 wrapper are missing; `humble-rlm` counts relevant chunks, min 4 checkpoints, default rho 6. |
-| Gate 2 draft probe and stopping rule (T >= 3, draft != UNKNOWN) | Missing | `humble-rlm/src/gate_rlm/gate.py` is a different (relevance-gated) loop. |
-| Exact two-sided McNemar test | Extracted | `analysis/stats.py` (matches the paper's description). |
-| Per-question raw results behind Tables III-IV (HotpotQA, BrowseComp-Plus) | Missing | Local result files are 10-row pilots or show 0.000 accuracy. |
-| Pareto figure and architecture figure | In paper assets | `paper/` is not populated; figures are in `AAIML-template/images/`. |
+| Base RLM, rlms 0.1.3, caps 20 turns and 30 min, depth 1 | `rlm_driver.py` (live) | smoke run only |
+| Reasoning off, decoding T=0.7 / top-p 0.8 / top-k 20 / rep 1.1 | `experiments/run_plain.py`, `mlx_client.py` | request body checked against server |
+| Draft probe (greedy, <=48 tokens, UNKNOWN) | `probes.py`, `rlm_driver.py` | live smoke run |
+| P(True): Yes/No, top-5, normalised, fallback | `signals.ptrue_score` | `test_signals.py` |
+| FLARE: min token probability of draft | `signals.flare_min_prob` | `test_signals.py`, `test_replay.py` |
+| Semantic Entropy: 10 samples T=1.0, T=0.1 draft, MNLI clustering, SE_disc and SE_w | `signals.semantic_entropy`, `mnli.py`, `rlm_driver.py` | `test_signals.py`, `test_probes_and_clients.py` (clustering with a stub entailment; the DeBERTa model is not run) |
+| Knee on distinct documents, min 3 docs, slope ratio | `signals.distinct_docs_seen`, `knee.py`, `replay.py` | `test_knee.py`, `test_replay.py` |
+| Gate 2 rule: T >= 3, non-UNKNOWN draft, signal passes theta | `replay.py` | `test_replay.py` |
+| Replay of one plain run for every threshold | `replay.py`, `sweep.py` | `test_replay.py` |
+| theta* (max net accuracy), fixed/broke, savings | `replay.summarise`, `sweep.py` | `test_replay.py` |
+| Exact McNemar | `analysis/stats.py` | `test_mcnemar.py` |
+| HotpotQA Distractor, 7,405 validation questions | `data.hotpotqa_queries` | loads (7,405 rows) |
+| BrowseComp-Plus, 150-query subset, de-obfuscation | `data.browsecomp_queries` | decrypts; 150 queries built; `test_data.py` |
 
-Before the paper can cite this repo as reproducible, someone needs to write or recover the
-four signal implementations and the Gate 2 loop, then run them. Without the raw per-question
-outputs, the McNemar p-values in the paper cannot be checked.
+## Open (needs runs or data that this machine does not have)
+
+1. **Paper-scale runs.** Qwen3.5-35B-A3B (4-bit) is not cached. The paper used an M3 Ultra; this
+   machine has 24 GB of RAM.
+2. **HotpotQA at 7,405 questions and BrowseComp-Plus at 150 questions**, live, then `sweep.py`.
+3. **DeBERTa-large MNLI** is downloaded on first use. Not yet run.
+4. **Assumptions to confirm** (listed in `configs/experiment.json` and the README): the scorer,
+   the BrowseComp-Plus subset draw, the theta step sizes, the document-matching rule for Knee,
+   and the tie-breaking in theta*.
+
+## Results
+
+None. `results/` is empty by design: nothing here should be read as the paper's numbers.

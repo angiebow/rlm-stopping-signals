@@ -1,0 +1,34 @@
+{
+  "_comment": "Paper settings. Values marked ASSUMPTION are not stated in the paper draft.",
+  "models": {
+    "root": "mlx-community/Qwen3.5-35B-A3B-4bit",
+    "worker": "mlx-community/Qwen3.5-2B-4bit",
+    "_note": "Paper: root Qwen3.5-35B-A3B (4-bit), worker Qwen3.5-2B, both via MLX on M3 Ultra."
+  },
+  "decoding": {
+    "root": {"temperature": 0.7, "top_p": 0.8, "top_k": 20, "repetition_penalty": 1.1},
+    "worker": {"temperature": 0.7, "top_p": 0.8, "top_k": 20, "repetition_penalty": 1.1},
+    "reasoning": "off"
+  },
+  "caps": {"max_iterations": 20, "max_timeout_s": 1800, "max_depth": 1},
+  "probes": {
+    "draft_max_tokens": 48,
+    "se_samples": 10,
+    "se_sample_temperature": 1.0,
+    "se_draft_temperature": 0.1,
+    "ptrue_top_logprobs": 5,
+    "mnli_model": "microsoft/deberta-large-mnli"
+  },
+  "datasets": {
+    "hotpotqa": {"split": "validation", "n": 7405},
+    "browsecomp": {"n": 150, "seed": 0, "_assumption": "subset draw not stated in paper"}
+  },
+  "theta_grids": {
+    "ptrue": {"rule": ">=", "values": [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95], "_assumption": "step size not stated"},
+    "flare": {"rule": ">=", "values": [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9], "_assumption": "step size not stated"},
+    "se": {"rule": "<=", "values": [0.0, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0]},
+    "se_w": {"rule": "<=", "values": [0.0, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0]},
+    "knee": {"rule": ">=", "values": [1.5, 2, 3, 4, 6, 8, 10, 12]}
+  },
+  "scoring": "SQuAD-style normalised exact match (ASSUMPTION: paper does not state its scorer)"
+}
